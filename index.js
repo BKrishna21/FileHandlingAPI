@@ -1,0 +1,74 @@
+import express from "express";
+import dotenv from 'dotenv';
+import multer from "multer";
+
+
+dotenv.config();
+
+const app=express();
+const PORT=4000;
+
+app.use(express.json());
+app.use(express.urlencoded({ extended:false }));
+
+app.get('/', (req,res)=>{
+    res.send("welcome to my project!")
+});
+
+// const uploads = multer({ dest: 'uploads/' });
+
+const storage= multer.diskStorage({
+    destination:function(req,file,cb){
+        return cb(null, "./uploads");
+    },
+    filename:function(req,file,cb){
+        return cb(null, `${Date.now()}-${file.originalname}`)
+    }
+});
+
+const uploads=multer({ storage,
+    fileFilter: (req,file,cb)=>{
+        if(file.mimetype.startsWith('image/') || file.mimetype.startsWith('application/pdf')){
+            cb(null, true);
+        }
+        else{
+            cb( new Error("Files are not of this type!"), false);
+        }
+    },
+    limits: {
+        fileSize: 3*1024*1024
+    }
+ });
+
+
+//for single file
+// app.post('/upload', uploads.single('profileimage'), function(req,res,next){
+//     console.log(req.file);
+//     console.log(req.body);
+    
+//     return res.status(200).redirect('/');
+// })
+
+//for multiple files with limit
+app.post('/docupload', uploads.fields([
+
+    {name:'profileimage', maxCount:1 },
+    { name:'reportcard', maxCount:3 },
+    { name:'assignment', maxCount:3 }
+
+]), function(req,res,next)
+{
+    if(!req.files){
+        return res.status(400).json({ status:'no files uploaded'});
+    }
+    console.log(req.files);
+    return res.status(200)
+    .json({ 
+        message:'FIles uploaded successfully',
+        files: req.files
+    }); 
+})
+
+app.listen(PORT, (req,res)=>{
+    console.log(`The server is running at: ${PORT}`);
+})

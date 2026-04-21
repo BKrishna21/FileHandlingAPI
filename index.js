@@ -62,11 +62,16 @@ app.post('/docupload', uploads.fields([
         return res.status(400).json({ status:'no files uploaded'});
     }
     console.log(req.files);
+
     return res.status(200)
     .json({ 
         message:'FIles uploaded successfully',
         files: req.files
     }); 
+})
+
+app.get('/file/:filename', (req,res)=>{
+    return res.status(200).send("Download file api working fine");
 })
 
 app.listen(PORT, (req,res)=>{

@@ -1,6 +1,8 @@
 import express from "express";
 import dotenv from 'dotenv';
 import multer from "multer";
+import path from "path";
+import fs from "fs";
 
 
 dotenv.config();
@@ -71,7 +73,19 @@ app.post('/docupload', uploads.fields([
 })
 
 app.get('/file/:filename', (req,res)=>{
-    return res.status(200).send("Download file api working fine");
+
+    const filename = req.params.filename;
+    console.log(filename);
+
+    const filepath = path.join("uploads",filename);
+
+    if(!fs.existsSync(filepath)){
+        return res.status(404).json({ msg: "file not found "});
+    }
+
+    res.download(filepath);
+    // res.sendFile(filepath, { root:'.'});
+    // return res.status(200).send("Download file api working fine");
 })
 
 app.listen(PORT, (req,res)=>{

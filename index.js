@@ -2,7 +2,7 @@ import express from "express";
 import dotenv from 'dotenv';
 import multer from "multer";
 import path from "path";
-import fs from "fs";
+import fs, { existsSync } from "fs";
 
 
 dotenv.config();
@@ -87,6 +87,24 @@ app.get('/file/:filename', (req,res)=>{
     // res.sendFile(filepath, { root:'.'});
     // return res.status(200).send("Download file api working fine");
 })
+
+app.delete('/file/:filename', (req,res)=>{
+    const filename=req.params.filename;
+    const filepath=path.join("uploads",filename);
+
+    if( !fs.existsSync(filepath)){
+        return res.status(404).json({ status:"file not found!!" });
+    }
+
+    fs.unlink(filepath,(err)=>{
+        if(err){
+            return res.json({ status:"error deleting file", error:err });
+        }
+    });
+
+    res.status(200).json({ status:"file deleted successfully",filename });
+})
+
 
 app.listen(PORT, (req,res)=>{
     console.log(`The server is running at: ${PORT}`);
